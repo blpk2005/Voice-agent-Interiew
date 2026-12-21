@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.trim() || 'http://localhost:5000';
+  import.meta.env.VITE_API_BASE_URL?.trim() ||
+  (import.meta.env.DEV ? 'http://localhost:5000' : '');
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -34,8 +35,10 @@ function normalizeApiError(error) {
     return err;
   }
 
+  const targetUrl =
+    API_BASE_URL || (typeof window !== 'undefined' ? window.location.origin : '');
   const err = new Error(
-    `Unable to reach the VoicePrep backend at ${API_BASE_URL}. Make sure the server is running.`
+    `Unable to reach the VoicePrep backend at ${targetUrl}. Make sure the server is running.`
   );
   err.code = 'NETWORK_ERROR';
   return err;
