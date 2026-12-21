@@ -1,8 +1,17 @@
 import axios from 'axios';
 
+const rawEnvBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim() || '';
+const isLocalhostUrl = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(
+  rawEnvBaseUrl
+);
+const isNonLocalBrowser =
+  typeof window !== 'undefined' &&
+  !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.trim() ||
-  (import.meta.env.DEV ? 'http://localhost:5000' : '');
+  isNonLocalBrowser && (!rawEnvBaseUrl || isLocalhostUrl)
+    ? ''
+    : rawEnvBaseUrl || (import.meta.env.DEV ? 'http://localhost:5000' : '');
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
